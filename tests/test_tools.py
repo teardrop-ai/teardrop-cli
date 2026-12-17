@@ -16,7 +16,6 @@ def _tool_obj(name="my_tool", tool_id="tool_1", **extra):
         "name": name,
         "description": "desc",
         "is_active": True,
-        "publish_as_mcp": False,
         "webhook_url": "https://hook.example.com/run",
         **extra,
     }
@@ -60,7 +59,6 @@ class TestPublish:
             "webhook_url": "https://hook.example.com/run",
             "input_schema": {"type": "object", "properties": {}},
             "timeout_seconds": 10,
-            "publish_as_mcp": False,
         }
         path = tmp_path / "tool.json"
         path.write_text(json.dumps(spec), encoding="utf-8")

@@ -140,26 +140,6 @@ class TestQuickstartSampleRunBranch:
         assert "continue exploring" not in result.output.lower()
 
 
-class TestQuickstartMarketplaceBranch:
-    def test_marketplace_branch_calls_list(self, runner: CliRunner, monkeypatch):
-        """Branch 3 invokes marketplace list_cmd and prints a subscribe hint."""
-        monkeypatch.setenv("TEARDROP_API_KEY", "fake-jwt")
-
-        listed: dict = {}
-
-        def _fake_list_cmd(base_url=None, category=None, as_json=False):
-            listed["called"] = True
-
-        from teardrop_cli.commands import marketplace as marketplace_mod
-
-        monkeypatch.setattr(marketplace_mod, "list_cmd", _fake_list_cmd)
-
-        # choice 3 (marketplace)
-        result = runner.invoke(app, ["quickstart"], input="3\n")
-        assert result.exit_code == 0, result.output
-        assert "called" in listed
-        assert "subscribe" in result.output.lower()
-
 
 class TestQuickstartAuthMenu:
     def test_new_user_email_signup(self, runner: CliRunner, monkeypatch):

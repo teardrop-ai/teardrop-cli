@@ -151,15 +151,12 @@ def _run_quickstart(base_url: str | None) -> None:
     console.print("  [cyan]0[/cyan]  Nothing, just exploring [dim](exit)[/dim]")
     console.print("  [cyan]1[/cyan]  Scaffold a tool to publish")
     console.print("  [cyan]2[/cyan]  Run a sample agent prompt")
-    console.print("  [cyan]3[/cyan]  Browse marketplace tools")
     choice = typer.prompt("Choice")
 
     if choice == "1":
         _scaffold_branch()
     elif choice == "2":
         _sample_run_branch(base_url)
-    elif choice == "3":
-        _marketplace_browse_branch(base_url)
     else:
         console.print("\nAll set. Run [bold]teardrop --help[/bold] to explore commands.")
 
@@ -213,12 +210,11 @@ def _scaffold_branch() -> None:
     from teardrop_cli.formatting import console
 
     name = typer.prompt("Tool name (lowercase, a-z0-9_)")
-    tools_init(name=name, out=None, with_marketplace=False, force=False)
+    tools_init(name=name, out=None, force=False)
     console.print(
         "\n[bold]What's next:[/bold]\n"
         "  1. Edit [bold]tool.json[/bold] — set webhook_url, schema, price\n"
         "  2. Publish:  [bold]teardrop tools publish --from-file tool.json[/bold]\n"
-        "  3. Earnings: [bold]teardrop earnings balance[/bold]\n"
     )
 
 
@@ -260,17 +256,8 @@ def _sample_run_branch(base_url: str | None) -> None:
 
     console.print(
         "\n[dim]Continue exploring:[/dim]\n"
-        "  [bold]teardrop marketplace list[/bold]   — browse tools\n"
         "  [bold]teardrop run '...'[/bold]           — run another prompt\n"
         "  [bold]teardrop llm-config byok[/bold]     — use your own LLM key\n"
     )
 
 
-def _marketplace_browse_branch(base_url: str | None) -> None:
-    from teardrop_cli.commands.marketplace import list_cmd
-    from teardrop_cli.formatting import console
-
-    list_cmd(base_url=base_url)
-    console.print(
-        "\n[dim]Subscribe to a tool:[/dim]\n  [bold]teardrop marketplace subscribe <name>[/bold]\n"
-    )

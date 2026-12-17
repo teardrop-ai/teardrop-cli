@@ -25,7 +25,6 @@ class TestToolsInit:
         assert "webhook_url" in data
         assert "input_schema" in data
         assert data["timeout_seconds"] == 10
-        assert data["publish_as_mcp"] is False
         # Next-step hint must reference publish.
         assert "publish" in result.output
 
@@ -43,18 +42,6 @@ class TestToolsInit:
         assert result.exit_code == 0, result.output
         data = json.loads(out.read_text())
         assert data["name"] == "newname"
-
-    def test_with_marketplace(self, runner: CliRunner, tmp_path: Path):
-        out = tmp_path / "tool.json"
-        result = runner.invoke(
-            app,
-            ["tools", "init", "premium", "--out", str(out), "--with-marketplace"],
-        )
-        assert result.exit_code == 0, result.output
-        data = json.loads(out.read_text())
-        assert data["publish_as_mcp"] is True
-        assert "base_price_usdc" in data
-        assert "marketplace_description" in data
 
     def test_invalid_name_rejected(self, runner: CliRunner, tmp_path: Path):
         out = tmp_path / "tool.json"
@@ -81,8 +68,6 @@ class TestToolsInit:
             "auth_header_name",
             "auth_header_value",
             "timeout_seconds",
-            "publish_as_mcp",
-            "marketplace_description",
             "category",
             "base_price_usdc",
         ]
@@ -100,51 +85,8 @@ class TestToolsInit:
         assert data["auth_header_name"] is None
         assert data["auth_header_value"] is None
 
-        # Marketplace defaults
-        assert data["publish_as_mcp"] is False
-        assert data["marketplace_description"] is None
         assert data["category"] == ""
         assert data["base_price_usdc"] == 0
-
-    def test_with_marketplace_full_shape(self, runner: CliRunner, tmp_path: Path):
-        """Marketplace variant keeps all keys; only publish flag + desc change."""
-        out = tmp_path / "tool.json"
-        runner.invoke(
-            app,
-            ["tools", "init", "premium", "--out", str(out), "--with-marketplace"],
-        )
-        data = json.loads(out.read_text())
-
-        # Same key set as base
-        assert list(data.keys()) == [
-            "name",
-            "description",
-            "input_schema",
-            "output_schema",
-            "webhook_url",
-            "webhook_method",
-            "auth_header_name",
-            "auth_header_value",
-            "timeout_seconds",
-            "publish_as_mcp",
-            "marketplace_description",
-            "category",
-            "base_price_usdc",
-        ]
-
-        # These flip from base defaults
-        assert data["publish_as_mcp"] is True
-        assert data["marketplace_description"] == (
-            "One-line marketplace pitch (max 200 characters)."
-        )
-
-        # Everything else identical to base
-        assert data["auth_header_name"] is None
-        assert data["auth_header_value"] is None
-        assert data["category"] == ""
-        assert data["base_price_usdc"] == 0
-        assert data["output_schema"]["additionalProperties"] is True
-        assert data["input_schema"]["additionalProperties"] is False
 
 
 # ---------------------------------------------------------------------------

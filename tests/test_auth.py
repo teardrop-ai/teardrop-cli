@@ -107,7 +107,9 @@ class TestSiweLogin:
 
         from teardrop_cli.commands.auth import _resolve_siwe_private_key
 
+        monkeypatch.delenv("TEARDROP_SIWE_PRIVATE_KEY", raising=False)
         private_key = Account.create().key.hex()
+
         prompted = {}
         monkeypatch.setattr("teardrop_cli.commands.auth.sys.stdin.isatty", lambda: True)
         monkeypatch.setattr(

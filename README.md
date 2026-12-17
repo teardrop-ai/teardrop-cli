@@ -1,6 +1,6 @@
 # teardrop-cli
 
-The fastest way to **publish a tool, run an agent, and earn USDC** — straight from your terminal.
+The fastest way to **publish a tool, run an agent, and earn USDC**, straight from your terminal.
 
 [Teardrop](https://teardrop.dev) is the crypto-native AI agent platform. Tool authors publish webhooks, get paid per call in USDC, and never touch a dashboard. Agent users run prompts that automatically discover and pay for the right tools.
 
@@ -36,8 +36,8 @@ The wizard walks you through sign-in, optional BYOK LLM setup, and your first ag
 teardrop quickstart
 ```
 
-Quickstart keeps local tool scaffolding and public marketplace browsing available
-without sign-in. A saved session is verified when you choose an agent run; if it
+Quickstart keeps local tool scaffolding available without sign-in.
+A saved session is verified when you choose an agent run; if it
 is stale, the wizard offers sign-in again before asking for a prompt or payment
 confirmation. Environment credentials must be updated or unset when they are
 rejected because they take precedence over interactive login.
@@ -48,7 +48,7 @@ Prefer the manual path? Pick a sign-in method:
 # Email + password
 teardrop auth signup --email you@example.com --org-name acme
 
-# Wallet-first (no email needed) — generates a wallet on first run if you don't have one
+# Wallet-first (no email needed). Generates a wallet on first run if you don't have one
 teardrop auth login --siwe --generate-wallet
 
 # Already have an account
@@ -79,7 +79,7 @@ teardrop run "Summarize the latest ETH gas trends"
 Private keys are never persisted by the CLI unless you pass ``--save-key``.
 When saved, the key is stored in your OS keyring (never in a config file)
 and can be used for automatic re-authentication when the session token
-expires.  An encrypted keyring backend is required — plaintext fallbacks
+expires.  An encrypted keyring backend is required; plaintext fallbacks
 are refused.
 
 For machine-to-machine credentials, env-var precedence, and CI patterns, see [docs/cli-reference.md](docs/cli-reference.md#authentication).
@@ -94,8 +94,7 @@ Scaffold a starter spec, edit it, and publish:
 teardrop tools init my_scraper       # writes ./tool.json
 $EDITOR tool.json                    # set webhook_url, schema, price
 teardrop tools probe --from-file tool.json  # test webhook health before publishing
-teardrop tools publish --from-file tool.json \
-    --settlement-wallet 0xYourChecksumAddress
+teardrop tools publish --from-file tool.json
 ```
 
 Or run the interactive wizard:
@@ -104,24 +103,12 @@ Or run the interactive wizard:
 teardrop tools publish
 ```
 
-Tool name rules: `^[a-z][a-z0-9_]*$`, ≤ 64 chars. Prices are in atomic USDC (6 decimals): `5000` = **$0.005** per call. Settlement wallet is required once before your first payout.
+Tool name rules: `^[a-z][a-z0-9_]*$`, ≤ 64 chars. Prices are in atomic USDC (6 decimals): `5000` = **$0.005** per call.
 
 Test a local webhook before publishing with `teardrop tools probe --from-file tool.json`; the spec's method and auth settings are used by default. After publishing, use `teardrop tools probe <tool-name>`. Pass `--auth-header-name` and `--auth-header-value` to override auth settings, or use `--method` and `--payload` to customize the probe request.
 
 Manage existing tools: `teardrop tools list | info | update | pause | delete | probe`. Full reference: [docs/cli-reference.md](docs/cli-reference.md#tool-management).
 
----
-
-## Earn
-
-```bash
-teardrop earnings balance            # marketplace balance
-teardrop earnings history            # per-call history
-teardrop earnings withdraw 10.00     # to your settlement wallet
-teardrop earnings withdrawals        # past payouts
-```
-
-On-chain withdrawals typically settle in 1–5 minutes.
 
 ---
 
@@ -197,7 +184,7 @@ teardrop chat "..." --json                            # machine-readable output
 
 The active thread id is stored in `~/.teardrop/config.toml` and reused on your next `teardrop chat` call. The thread id is printed after every turn for copy/paste. All run flags (`--context`, `--exclude`, `--policy-file`, `--estimate-cost`, `--with-ui`, `--no-stream`) are supported.
 
-Use `teardrop run` for one-shot, script-friendly calls — use `teardrop chat` for conversational interaction.
+Use `teardrop run` for one-shot, script-friendly calls; use `teardrop chat` for conversational interaction.
 
 ---
 
@@ -214,7 +201,7 @@ To add credits, visit [teardrop.dev](https://teardrop.dev).
 
 ## Agent Tools
 
-List all tools visible to your agent (platform, marketplace subscriptions, and your own tools):
+List all tools visible to your agent (platform and org tools):
 
 ```bash
 teardrop agent-tools list
@@ -249,37 +236,15 @@ Pipe a key from stdin to keep it out of shell history: `--byok-key -`. See [docs
 
 Non-BYOK organizations use Teardrop's shared provider keys. Platform credits or x402 cover the model token costs and Teardrop platform fee. BYOK organizations pay their model provider directly through their own encrypted key, but still need platform credits or x402 for the Teardrop orchestration fee. BYOK uses the configured model and does not use pooled smart routing.
 
-New email-authenticated organizations may receive optional promotional credit after verifying their email when the program is enabled. Eligibility and availability are server-configured; SIWE users and marketplace author tools are excluded. A real top-up removes promotional restrictions.
-
----
-
-## Browse the Marketplace
-
-```bash
-teardrop marketplace list
-teardrop marketplace search "weather"
-teardrop marketplace info acme/weather
-teardrop marketplace reputation
-teardrop marketplace reputation acme/weather --json
-teardrop marketplace subscribe acme/weather
-teardrop marketplace subscriptions
-teardrop marketplace agent-registration preview --agent-url https://agent.example/a2a
-teardrop marketplace agent-registration test --agent-url https://agent.example/a2a
-```
-
-Browsing requires no authentication. Subscribed tools become immediately available to your agents.
-Agent registration checks require authentication: `preview` validates a fresh agent card without
-writing registration data, while `test` sends one real but unpaid and unbilled message. Nothing is
-signed or settled; a priced agent's expected HTTP 402 is not a charge to you. Add `--json` to either
-command for the complete SDK response.
+New email-authenticated organizations may receive optional promotional credit after verifying their email when the program is enabled. Eligibility and availability are server-configured; SIWE users are excluded. A real top-up removes promotional restrictions.
 
 ---
 
 ## Where to Go Next
 
-- **[Full CLI reference](docs/cli-reference.md)** — every flag, env-var precedence, exit codes, M2M auth, MCP servers, models benchmarks, config file, development.
-- **[End-to-end test guide](tests/e2e/README.md)** — running tests against a live API.
-- **[teardrop.dev](https://teardrop.dev)** — platform docs and dashboard.
+- **[Full CLI reference](docs/cli-reference.md)**: every flag, env-var precedence, exit codes, M2M auth, MCP servers, models benchmarks, config file, development.
+- **[End-to-end test guide](tests/e2e/README.md)**: running tests against a live API.
+- **[teardrop.dev](https://teardrop.dev)**: platform docs and dashboard.
 
 ---
 

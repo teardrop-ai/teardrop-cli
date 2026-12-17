@@ -35,17 +35,12 @@ _BASE_TEMPLATE = {
     "auth_header_name": None,
     "auth_header_value": None,
     "timeout_seconds": 10,
-    "publish_as_mcp": False,
-    "marketplace_description": None,
+
     "category": "",
     "base_price_usdc": 0,
 }
 
 
-def render_tool_template(name: str, *, with_marketplace: bool = False) -> dict:
+def render_tool_template(name: str) -> dict:
     """Return a dict suitable for ``json.dumps`` describing a starter tool."""
-    data = {**_BASE_TEMPLATE, "name": name}
-    if with_marketplace:
-        data["publish_as_mcp"] = True
-        data["marketplace_description"] = "One-line marketplace pitch (max 200 characters)."
-    return data
+    return {**_BASE_TEMPLATE, "name": name}

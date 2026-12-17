@@ -82,14 +82,14 @@ teardrop schedules list --json | jq '.[].name'
 
 | Field | Type | Description |
 |---|---|---|
-| `secret` | string | Plaintext signing secret — shown once, never retrievable again |
+| `secret` | string | Plaintext signing secret; shown once, never retrievable again |
 
 **`event-triggers rotate-secret --json`** returns the rotation model (not the full trigger object):
 
 | Field | Type | Description |
 |---|---|---|
 | `id` | string (UUID) | Trigger identifier |
-| `secret` | string | New plaintext signing secret — shown once |
+| `secret` | string | New plaintext signing secret, shown once |
 
 ```bash
 # Capture id and secret on creation for use in CI

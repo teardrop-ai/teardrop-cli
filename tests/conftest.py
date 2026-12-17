@@ -136,15 +136,6 @@ def mock_client():
     client.get_me = AsyncMock(return_value=make_jwt_payload())
 
     # billing / balance
-    client.get_marketplace_balance = AsyncMock(
-        return_value={"balance_usdc": 10_000_000, "pending_usdc": 0, "settlement_wallet": "0xABC"}
-    )
-    client.get_earnings = AsyncMock(return_value={"earnings": [], "next_cursor": None})
-    client.get_withdrawals = AsyncMock(return_value={"withdrawals": [], "next_cursor": None})
-    client.withdraw = AsyncMock(return_value={"status": "pending", "id": "w_123"})
-    client.set_author_config = AsyncMock(
-        return_value=MagicMock(model_dump=lambda: {"payout_address": "0xABC"})
-    )
     client.get_balance = AsyncMock(
         return_value={
             "balance_usdc": 5_000_000,
@@ -178,80 +169,6 @@ def mock_client():
         return_value={"x402Version": 1, "accepts": [{"scheme": "exact", "amount": "1.00"}]}
     )
 
-    # marketplace
-    client.get_marketplace_catalog = AsyncMock(
-        return_value={
-            "tools": [
-                {
-                    "name": "platform/transmute",
-                    "author_slug": "platform",
-                    "tool_type": "platform",
-                    "cost_usdc": None,
-                    "description": "Built-in transmutation spell",
-                    "input_schema": {"type": "object", "properties": {}},
-                },
-                {
-                    "name": "acme/weather",
-                    "author": "acme",
-                    "tool_type": "community",
-                    "cost_usdc": 5000,
-                    "description": "Get the weather",
-                    "input_schema": {"type": "object", "properties": {}},
-                },
-            ],
-            "next_cursor": None,
-        }
-    )
-    client.get_public_reputation = AsyncMock(
-        return_value=MagicMock(
-            model_dump=lambda: {
-                "schema_version": "1.0",
-                "generated_at": "2026-08-02T12:00:00Z",
-                "methodology_url": "https://teardrop.dev/reputation-methodology",
-                "tools": [
-                    {
-                        "qualified_tool_name": "acme/weather",
-                        "reputation_score": 0.91,
-                        "success_rate": 0.96,
-                        "sample_size": 125.0,
-                        "confidence": 0.88,
-                        "freshness": 0.97,
-                        "average_latency_ms": 142.5,
-                        "unique_caller_count": 18,
-                    },
-                    {
-                        "qualified_tool_name": "acme/search",
-                        "reputation_score": 0.84,
-                        "success_rate": 0.9,
-                        "sample_size": 80.0,
-                        "confidence": 0.75,
-                        "freshness": 0.92,
-                        "average_latency_ms": 210.0,
-                        "unique_caller_count": None,
-                    },
-                ],
-            }
-        )
-    )
-    client.subscribe = AsyncMock(
-        return_value=MagicMock(
-            model_dump=lambda: {"id": "sub_1", "qualified_tool_name": "acme/weather"}
-        )
-    )
-    client.unsubscribe = AsyncMock(return_value=None)
-    client.get_subscriptions = AsyncMock(
-        return_value=[
-            MagicMock(
-                id="sub_1",
-                qualified_tool_name="acme/weather",
-                model_dump=lambda: {
-                    "id": "sub_1",
-                    "qualified_tool_name": "acme/weather",
-                    "subscribed_at": "2025-01-01T00:00:00Z",
-                },
-            )
-        ]
-    )
 
     # auth
     client.logout = AsyncMock(return_value=None)

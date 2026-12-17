@@ -390,7 +390,7 @@ def _resolve_siwe_private_key(
                 f"[bold]Address:[/bold]      {acct.address}\n"
                 f"[bold]Private key:[/bold]  {acct.key.hex()}\n\n"
                 "[yellow]⚠  Save this private key now. It will not be shown again.[/yellow]\n"
-                "[dim]Anyone with this key controls your wallet (and your Teardrop earnings).[/dim]",
+                "[dim]Anyone with this key controls your wallet (and your Teardrop credits).[/dim]",
                 title="New wallet",
                 border_style="yellow",
             )

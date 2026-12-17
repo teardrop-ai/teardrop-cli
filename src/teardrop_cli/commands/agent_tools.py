@@ -9,7 +9,7 @@ import click
 
 @click.group(name="agent-tools", help="Tools visible to your agent.")
 def app() -> None:
-    """Query tools available to the agent (platform + subscribed + custom)."""
+    """Query tools available to the agent (platform + custom)."""
 
 
 @app.command(name="list", help="List all tools visible to your agent.")

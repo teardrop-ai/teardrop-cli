@@ -476,8 +476,7 @@ def get_client(base_url: str | None = None, *, require_auth: bool = True):
     """Build and return an ``AsyncTeardropClient`` from stored credentials.
 
     When ``require_auth`` is False, returns an unauthenticated client if no
-    credentials are found (used by public commands like ``marketplace list``
-    and ``models benchmarks``).
+    credentials are found (used by public commands like ``models benchmarks``).
 
     Raises ``SystemExit`` with a friendly message when ``require_auth`` is
     True and no credentials are available.

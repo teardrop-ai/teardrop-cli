@@ -48,9 +48,7 @@ _force_utf8_stdio()
         "usage": "teardrop_cli.commands.usage:app",
         "agent-tools": "teardrop_cli.commands.agent_tools:app",
         "event-triggers": "teardrop_cli.commands.event_triggers:app",
-        "marketplace": "teardrop_cli.commands.marketplace:app",
         "tools": "teardrop_cli.commands.tools:app",
-        "earnings": "teardrop_cli.commands.earnings:app",
         "llm-config": "teardrop_cli.commands.llm_config:app",
         "models": "teardrop_cli.commands.models:app",
         "mcp": "teardrop_cli.commands.mcp:app",
@@ -61,7 +59,7 @@ _force_utf8_stdio()
 @click.version_option(package_name="teardrop-cli", prog_name="teardrop")
 @click.pass_context
 def app(ctx: click.Context) -> None:
-    """Teardrop AI — crypto-native agent orchestration & marketplace."""
+    """Teardrop AI — crypto-native agent orchestration."""
     if ctx.invoked_subcommand is None:
         click.echo(ctx.get_help())
 

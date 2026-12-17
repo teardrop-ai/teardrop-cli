@@ -79,18 +79,16 @@ def list_tools(
     rows = []
     for t in items:
         active = "✓" if t.get("is_active") else "✗"
-        marketplace = "✓" if t.get("publish_as_mcp") else "✗"
-        price = _fmt_usdc(t.get("base_price_usdc")) if t.get("publish_as_mcp") else "—"
+        price = _fmt_usdc(t.get("base_price_usdc"))
         webhook = t.get("webhook_url") or ""
         if len(webhook) > 50:
             webhook = webhook[:47] + "…"
-        rows.append([t.get("name", "—"), active, marketplace, price, webhook])
+        rows.append([t.get("name", "—"), active, price, webhook])
 
     print_table(
         [
             "Name",
             ("Active", {"justify": "center"}),
-            ("Marketplace", {"justify": "center"}),
             ("Price/Call", {"justify": "right"}),
             "Webhook",
         ],
@@ -162,13 +160,6 @@ def init(
         Path | None,
         typer.Option("--out", "-o", help="Output path (default: ./tool.json)."),
     ] = None,
-    with_marketplace: Annotated[
-        bool,
-        typer.Option(
-            "--with-marketplace",
-            help="Include marketplace fields (publish_as_mcp, base_price_usdc, etc.).",
-        ),
-    ] = False,
     force: Annotated[bool, typer.Option("--force", "-f", help="Overwrite existing file.")] = False,
 ) -> None:
     """Scaffold a starter ``tool.json`` ready for ``teardrop tools publish``."""
@@ -189,7 +180,7 @@ def init(
         print_error(f"{target} already exists.", hint="Pass --force to overwrite.")
         raise typer.Exit(1)
 
-    data = render_tool_template(name, with_marketplace=with_marketplace)
+    data = render_tool_template(name)
     target.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
     print_success(f"Wrote {target}")
@@ -213,13 +204,6 @@ def publish(
             exists=True,
             dir_okay=False,
             readable=True,
-        ),
-    ] = None,
-    settlement_wallet: Annotated[
-        str | None,
-        typer.Option(
-            "--settlement-wallet",
-            help="EIP-55 checksum address for marketplace payouts (first publish).",
         ),
     ] = None,
     as_json: Annotated[bool, typer.Option("--json", help="Output as JSON.")] = False,
@@ -258,8 +242,6 @@ def publish(
 
     async def _do():
         try:
-            if settlement_wallet:
-                await client.set_author_config(settlement_wallet)
             return await client.create_tool(request)
         finally:
             await client.close()
@@ -277,8 +259,6 @@ def publish(
         return
 
     print_success(f"Tool registered: {info.get('name', name)} (id: {info.get('id', '?')})")
-    if settlement_wallet:
-        print_success(f"Settlement wallet configured: {settlement_wallet}")
 
 
 def _publish_wizard() -> dict[str, Any]:
@@ -295,13 +275,8 @@ def _publish_wizard() -> dict[str, Any]:
     if auth_header_name:
         auth_header_value = typer.prompt("Webhook auth header value", hide_input=True)
     timeout = typer.prompt("Timeout seconds [default 10, max 30]", default=10, type=int)
-    publish_as_mcp = typer.confirm("Publish to marketplace?", default=False)
-    marketplace_description = ""
-    base_price_atomic = 0
-    if publish_as_mcp:
-        marketplace_description = typer.prompt("Marketplace description")
-        price_str = typer.prompt("Price per call (e.g. 0.005)", default="0.001")
-        base_price_atomic = parse_usdc(price_str)
+    price_str = typer.prompt("Price per call in dollars (e.g. 0.005)", default="0")
+    base_price_atomic = parse_usdc(price_str)
 
     schema_input = typer.prompt(
         "Input schema JSON file path (or '-' for inline minimal schema)",
@@ -326,16 +301,13 @@ def _publish_wizard() -> dict[str, Any]:
         "webhook_url": webhook_url,
         "input_schema": input_schema,
         "timeout_seconds": int(timeout),
-        "publish_as_mcp": publish_as_mcp,
     }
     if output_schema is not None:
         data["output_schema"] = output_schema
     if auth_header_name:
         data["auth_header_name"] = auth_header_name
         data["auth_header_value"] = auth_header_value
-    if publish_as_mcp:
-        data["marketplace_description"] = marketplace_description
-        data["base_price_usdc"] = base_price_atomic
+    data["base_price_usdc"] = base_price_atomic
     return data
 
 
@@ -352,13 +324,6 @@ def update(
     price: Annotated[
         float | None,
         typer.Option("--price", help="Price per call in dollars (e.g. 0.005)."),
-    ] = None,
-    marketplace_desc: Annotated[
-        str | None, typer.Option("--marketplace-desc", help="Marketplace description.")
-    ] = None,
-    publish: Annotated[
-        bool | None,
-        typer.Option("--publish/--no-publish", help="Toggle marketplace publication."),
     ] = None,
     timeout: Annotated[int | None, typer.Option("--timeout", help="Timeout seconds.")] = None,
     active: Annotated[
@@ -390,10 +355,6 @@ def update(
         payload["webhook_url"] = webhook_url
     if price is not None:
         payload["base_price_usdc"] = parse_usdc(str(price))
-    if marketplace_desc is not None:
-        payload["marketplace_description"] = marketplace_desc
-    if publish is not None:
-        payload["publish_as_mcp"] = publish
     if timeout is not None:
         payload["timeout_seconds"] = timeout
     if active is not None:

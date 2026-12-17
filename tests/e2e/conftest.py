@@ -6,7 +6,6 @@ Required env vars:
 
 Optional:
     TEARDROP_E2E_BASE_URL            default: https://api.teardrop.dev
-    TEARDROP_E2E_TEST_TOOL           required for marketplace lifecycle test
     TEARDROP_E2E_WALLET_PRIVATE_KEY  required for live SIWE login test
 
 All tests are skipped automatically when TEARDROP_E2E is absent, so the

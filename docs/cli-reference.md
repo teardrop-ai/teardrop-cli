@@ -1,4 +1,4 @@
-# teardrop-cli — Full Reference
+# teardrop-cli: Full Reference
 
 This document covers every flag, env var, and subcommand. For the quick path, start with the [README](../README.md).
 
@@ -13,9 +13,7 @@ This document covers every flag, env var, and subcommand. For the quick path, st
 - [Event Triggers](#event-triggers)
 - [Billing & Credits](#billing--credits)
 - [Tool Management](#tool-management)
-- [Marketplace](#marketplace)
 - [Scorecards](#scorecards)
-- [Earnings & Withdrawals](#earnings--withdrawals)
 - [LLM Configuration](#llm-configuration)
 - [MCP Servers](#mcp-servers)
 - [Models & Benchmarks](#models--benchmarks)
@@ -39,7 +37,7 @@ teardrop auth login --client-id <id> --client-secret <secret>
 # Pre-issued JWT
 teardrop auth login --token <jwt>
 
-# Sign-In With Ethereum (EIP-4361) — pick one source for the key:
+# Sign-In With Ethereum (EIP-4361): pick one source for the key:
 teardrop auth login --siwe                              # hidden prompt when no other source is supplied
 teardrop auth login --siwe --key-file ./wallet.key      # read once, never persisted
 teardrop auth login --siwe --generate-wallet            # creates a fresh wallet
@@ -109,10 +107,10 @@ The active thread id is stored in `~/.teardrop/config.toml` (`chat.active_thread
 The file is chmod'd 600 and the thread id is printed to stderr after every turn.
 
 **Flag precedence** (highest first):
-1. `--new` — clears the stored thread; a fresh one is created server-side.
-2. `--thread <id>` — overrides any stored thread.
-3. **Stored thread** — read from config if neither `--new` nor `--thread` is given.
-4. **Server‑minted** — if none of the above resolve to a value, the server assigns one and it is persisted automatically.
+1. `--new`: clears the stored thread; a fresh one is created server-side.
+2. `--thread <id>`: overrides any stored thread.
+3. **Stored thread**: read from config if neither `--new` nor `--thread` is given.
+4. **Server‑minted**: if none of the above resolve to a value, the server assigns one and it is persisted automatically.
 
 Chat supports all the same options as `run` (`--context`, `--exclude`, `--policy-file`,
 `--estimate-cost`, `--with-ui`, `--no-stream`, `--base-url`).
@@ -210,7 +208,7 @@ If you run out of credits during an agent run, the agent will pause and provide 
 
 Non-BYOK organizations use Teardrop's shared provider keys and need credits or x402 for model token costs plus the platform fee. BYOK organizations pay their provider directly through their encrypted key, but still need credits or x402 for the Teardrop orchestration fee. BYOK uses the configured model; pooled smart routing is disabled.
 
-Optional promotional credit may be granted after successful email verification when the server-side program is enabled. It is not available to SIWE users or marketplace author tools, and a real top-up removes promotional restrictions. The CLI does not assume eligibility or a fixed promotional amount.
+Optional promotional credit may be granted after successful email verification when the server-side program is enabled. It is not available to SIWE users, and a real top-up removes promotional restrictions. The CLI does not assume eligibility or a fixed promotional amount.
 
 ---
 
@@ -221,7 +219,6 @@ Optional promotional credit may be granted after successful email verification w
 ```bash
 teardrop tools init <name>                          # writes ./tool.json
 teardrop tools init my_tool --out custom.json --force
-teardrop tools init premium --with-marketplace      # include MCP + price fields
 ```
 
 ### Publish
@@ -229,7 +226,6 @@ teardrop tools init premium --with-marketplace      # include MCP + price fields
 ```bash
 teardrop tools publish                              # interactive wizard
 teardrop tools publish --from-file tool.json
-teardrop tools publish --from-file tool.json --settlement-wallet 0xYourChecksumAddress
 ```
 
 Example `tool.json`:
@@ -259,8 +255,6 @@ Example `tool.json`:
   "auth_header_name": null,
   "auth_header_value": null,
   "timeout_seconds": 10,
-  "publish_as_mcp": true,
-  "marketplace_description": "Real-time weather data for any city worldwide.",
   "category": "data",
   "base_price_usdc": 5000
 }
@@ -318,37 +312,6 @@ Exit code: 0 on success (2xx–3xx), 1 on timeout/5xx/connection error. Warning 
 
 ---
 
-## Marketplace
-
-```bash
-teardrop marketplace list
-teardrop marketplace list --category data --json
-teardrop marketplace search "weather"
-teardrop marketplace info acme/weather
-teardrop marketplace reputation
-teardrop marketplace reputation acme/weather --json
-teardrop marketplace subscribe acme/weather
-teardrop marketplace subscribe acme/weather --yes    # skip confirmation
-teardrop marketplace subscriptions
-teardrop marketplace unsubscribe acme/weather
-teardrop marketplace agent-registration preview --agent-url https://agent.example/a2a
-teardrop marketplace agent-registration preview --agent-url https://agent.example/a2a --json
-teardrop marketplace agent-registration test --agent-url https://agent.example/a2a
-```
-
-Browsing requires no authentication.
-
-Agent registration checks require authentication and use the authenticated organization.
-`preview` fetches a fresh agent card and applies the registration validation without writing
-registration data. Its response includes `registrable`, `detail` (null when registrable), and
-`price_per_task_usdc` when present.
-
-`test` sends one real message to the agent, but it is unpaid and unbilled; nothing is signed or
-settled. A priced agent is expected to return HTTP 402, which is not a charge to the CLI user.
-Both commands support `--json` for the complete typed SDK response, and false `registrable` or
-`passed` results are shown as results rather than transport errors.
-
----
 
 ## Scorecards
 
@@ -371,19 +334,6 @@ unavailable rather than being shown as zero.
 
 ---
 
-## Earnings & Withdrawals
-
-```bash
-teardrop earnings balance
-teardrop earnings history --limit 50 --tool get_weather
-teardrop earnings withdraw 10.00
-teardrop earnings withdraw 10.00 --yes
-teardrop earnings withdrawals --limit 20 --json
-```
-
-Withdrawals settle on-chain to your registered settlement wallet, typically within 1–5 minutes.
-
----
 
 ## LLM Configuration
 
